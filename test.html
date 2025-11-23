@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test LocalStorage</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        button { padding: 10px 15px; margin: 5px; background: #2596be; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1a6fa0; }
+        .output { margin-top: 20px; padding: 15px; background: #f0f0f0; border-left: 4px solid #2596be; border-radius: 4px; }
+        pre { background: #333; color: #0f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .success { color: #27ae60; font-weight: bold; }
+        .error { color: #e74c3c; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test LocalStorage untuk Form Data</h1>
+        
+        <h2>Test 1: Simpan & Ambil Data Sederhana</h2>
+        <label>Nama:</label>
+        <input type="text" id="testNama" placeholder="Masukkan nama">
+        <label>Email:</label>
+        <input type="text" id="testEmail" placeholder="Masukkan email">
+        <br>
+        <button onclick="testSaveSimple()">💾 Simpan Data Simple</button>
+        <button onclick="testLoadSimple()">📂 Load Data Simple</button>
+        <button onclick="testClearSimple()">🗑️ Clear Data Simple</button>
+        <div class="output" id="output1"></div>
+
+        <h2>Test 2: Simpan Data Seperti Form Hewan</h2>
+        <label>Nama Pemilik:</label>
+        <input type="text" id="formNamaPemilik" placeholder="Nama pemilik">
+        <label>No HP:</label>
+        <input type="text" id="formNoHp" placeholder="Nomor HP">
+        <label>Email:</label>
+        <input type="text" id="formEmail" placeholder="Email">
+        <br>
+        <button onclick="testSaveForm()">💾 Simpan Data Form</button>
+        <button onclick="testLoadForm()">📂 Load Data Form</button>
+        <button onclick="testViewAllData()">👁️ Lihat Semua Data</button>
+        <button onclick="testClearAllData()">🗑️ Clear Semua Data</button>
+        <div class="output" id="output2"></div>
+
+        <h2>Test 3: Simulasi Submit Form Hewan</h2>
+        <label>Estimasi Biaya:</label>
+        <input type="text" id="testEstimasi" placeholder="Rp 500.000">
+        <label>Diagnosis:</label>
+        <textarea id="testDiagnosis" rows="3" placeholder="Tulis diagnosis"></textarea>
+        <br>
+        <button onclick="testSubmitForm()">✓ Submit & Simpan</button>
+        <div class="output" id="output3"></div>
+
+        <h2>Test 4: Cek LocalStorage Size</h2>
+        <button onclick="testStorageSize()">📊 Cek Ukuran Storage</button>
+        <button onclick="testStorageInfo()">ℹ️ Info Storage</button>
+        <div class="output" id="output4"></div>
+    </div>
+
+    <script>
+        function logOutput(elementId, message, isError = false) {
+            const elem = document.getElementById(elementId);
+            const class_name = isError ? 'error' : 'success';
+            elem.innerHTML += `<div class="${class_name}">${new Date().toLocaleTimeString()}: ${message}</div>`;
+            if (elem.children.length > 10) {
+                elem.innerHTML = `<div class="error">Cleared old logs...</div>` + elem.innerHTML;
+            }
+        }
+
+        function testSaveSimple() {
+            const nama = document.getElementById('testNama').value;
+            const email = document.getElementById('testEmail').value;
+            
+            if (!nama || !email) {
+                logOutput('output1', 'Nama dan Email harus diisi!', true);
+                return;
+            }
+
+            const data = { nama, email, timestamp: new Date().toLocaleString() };
+            localStorage.setItem('testData', JSON.stringify(data));
+            logOutput('output1', `✓ Data disimpan: ${JSON.stringify(data)}`);
+        }
+
+        function testLoadSimple() {
+            const data = localStorage.getItem('testData');
+            if (!data) {
+                logOutput('output1', 'Tidak ada data tersimpan', true);
+                return;
+            }
+            const parsed = JSON.parse(data);
+            logOutput('output1', `✓ Data loaded: ${JSON.stringify(parsed)}`);
+        }
+
+        function testClearSimple() {
+            localStorage.removeItem('testData');
+            logOutput('output1', '✓ Data dihapus');
+        }
+
+        function testSaveForm() {
+            const namaPemilik = document.getElementById('formNamaPemilik').value;
+            const noHp = document.getElementById('formNoHp').value;
+            const email = document.getElementById('formEmail').value;
+
+            if (!namaPemilik || !noHp || !email) {
+                logOutput('output2', 'Semua field harus diisi!', true);
+                return;
+            }
+
+            const formData = {
+                pemilik: { namaPemilik, noHp, email },
+                timestamp: new Date().toLocaleString()
+            };
+
+            localStorage.setItem('animalFormData', JSON.stringify(formData));
+            logOutput('output2', `✓ Form data disimpan: ${JSON.stringify(formData)}`);
+        }
+
+        function testLoadForm() {
+            const data = localStorage.getItem('animalFormData');
+            if (!data) {
+                logOutput('output2', 'Tidak ada data form tersimpan', true);
+                return;
+            }
+            const parsed = JSON.parse(data);
+            logOutput('output2', `✓ Form data loaded: ${JSON.stringify(parsed)}`);
+        }
+
+        function testViewAllData() {
+            const allKeys = Object.keys(localStorage);
+            const output = `<strong>Keys di localStorage: ${allKeys.length}</strong><br>` + 
+                allKeys.map(key => `<strong>${key}:</strong><pre>${JSON.stringify(JSON.parse(localStorage.getItem(key)), null, 2)}</pre>`).join('');
+            document.getElementById('output2').innerHTML += `<div>${output}</div>`;
+        }
+
+        function testClearAllData() {
+            localStorage.clear();
+            logOutput('output2', '✓ Semua data localStorage dihapus');
+        }
+
+        function testSubmitForm() {
+            const estimasi = document.getElementById('testEstimasi').value;
+            const diagnosis = document.getElementById('testDiagnosis').value;
+
+            const submitData = {
+                administrasi: { estimasiBiaya: estimasi, diagnosisKlinis: diagnosis },
+                timestamp: new Date().toLocaleString()
+            };
+
+            // Append ke existing data
+            let allData = JSON.parse(localStorage.getItem('animalFormData') || '{}');
+            allData.administrasi = submitData.administrasi;
+
+            localStorage.setItem('animalFormData', JSON.stringify(allData));
+            logOutput('output3', `✓ Form disubmit & disimpan: ${JSON.stringify(allData)}`);
+        }
+
+        function testStorageSize() {
+            let total = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    total += localStorage[key].length + key.length;
+                }
+            }
+            logOutput('output4', `💾 Ukuran total storage: ${(total / 1024).toFixed(2)} KB`);
+        }
+
+        function testStorageInfo() {
+            const info = {
+                keys: Object.keys(localStorage).length,
+                items: Object.keys(localStorage),
+                available: localStorage.length,
+                timestamp: new Date().toLocaleString()
+            };
+            document.getElementById('output4').innerHTML += `<pre>${JSON.stringify(info, null, 2)}</pre>`;
+        }
+
+        // Auto-test saat page load
+        window.addEventListener('load', () => {
+            logOutput('output1', '✓ Page loaded - localStorage siap untuk testing');
+            const existing = localStorage.getItem('animalFormData');
+            if (existing) {
+                logOutput('output2', `⚠️ Ditemukan data existing: ${existing.substring(0, 50)}...`);
+            }
+        });
+    </script>
+</body>
+</html>

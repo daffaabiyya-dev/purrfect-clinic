@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawPaw Clinic</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <img src="svg-purrfect.svg" alt="Purrfect Clinic" class="navbar-logo" />
+            </div>
+            <div class="navbar-menu">
+                <button class="navbar-btn" onclick="goToDataPage()">Lihat Data</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Halaman Form -->
+    <div id="formPage" class="page active">
+        <div class="container">
+
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step" onclick="goToStep(1)">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Data Pemilik</div>
+                </div>
+                <div class="step" onclick="goToStep(2)">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Data Hewan</div>
+                </div>
+                <div class="step" onclick="goToStep(3)">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Informasi Kunjungan</div>
+                </div>
+                <div class="step" onclick="goToStep(4)">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Informasi Administrasi</div>
+                </div>
+            </div>
+
+            <form id="animalForm">
+                <!-- STEP 1: DATA PEMILIK -->
+                <section class="form-step active" data-step="1">
+                    <h2>DATA PEMILIK</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="namaPemilik">Nama</label>
+                            <input type="text" id="namaPemilik" name="namaPemilik">
+                            <div class="error-message" data-field="namaPemilik">Nama Pemilik harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="noHp">No HP</label>
+                            <input type="tel" id="noHp" name="noHp">
+                            <div class="error-message" data-field="noHp">No HP harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alamat">Alamat</label>
+                            <input type="text" id="alamat" name="alamat">
+                            <div class="error-message" data-field="alamat">Alamat harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email">
+                            <div class="error-message" data-field="email">Email harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Klien</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="klien" value="Baru"> Baru
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="klien" value="Lama"> Lama
+                                </label>
+                            </div>
+                            <div class="error-message" data-field="klien">Status Klien harus dipilih</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 2: DATA HEWAN -->
+                <section class="form-step" data-step="2">
+                    <h2>DATA HEWAN</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="namaHewan">Nama Hewan</label>
+                            <input type="text" id="namaHewan" name="namaHewan">
+                            <div class="error-message" data-field="namaHewan">Nama Hewan harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jenisHewan">Jenis Hewan / Spesies</label>
+                            <input type="text" id="jenisHewan" name="jenisHewan" placeholder="Kucing, Anjing, Kelinci, Reptil, dll.">
+                            <div class="error-message" data-field="jenisHewan">Jenis Hewan harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ras">Ras</label>
+                            <input type="text" id="ras" name="ras">
+                            <div class="error-message" data-field="ras">Ras harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Jenis Kelamin</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="jenisKelamin" value="Jantan"> Jantan
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="jenisKelamin" value="Betina"> Betina
+                                </label>
+                            </div>
+                            <div class="error-message" data-field="jenisKelamin">Jenis Kelamin harus dipilih</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status Reproduksi</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="statusReproduksi" value="Utuh"> Utuh
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="statusReproduksi" value="Steril"> Steril
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="statusReproduksi" value="Tidak diketahui"> Tidak diketahui
+                                </label>
+                            </div>
+                            <div class="error-message" data-field="statusReproduksi">Status Reproduksi harus dipilih</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="umur">Umur (Bulan)</label>
+                            <input type="text" id="umur" name="umur" placeholder="contoh: 6">
+                            <div class="error-message" data-field="umur">Umur harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="warna">Warna / Ciri Khusus</label>
+                            <input type="text" id="warna" name="warna">
+                            <div class="error-message" data-field="warna">Warna/Ciri Khusus harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="beratBadan">Berat Badan (kg)</label>
+                            <input type="text" id="beratBadan" name="beratBadan" placeholder="contoh: 3.5">
+                            <div class="error-message" data-field="beratBadan">Berat Badan harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Riwayat Vaksinasi</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="riwayatVaksin" value="Ya"> Ya
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="riwayatVaksin" value="Tidak"> Tidak
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="riwayatVaksin" value="Tidak tahu"> Tidak tahu
+                                </label>
+                            </div>
+                            <div class="error-message" data-field="riwayatVaksin">Riwayat Vaksinasi harus dipilih</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 3: INFORMASI KUNJUNGAN -->
+                <section class="form-step" data-step="3">
+                    <h2>INFORMASI KUNJUNGAN</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tanggalKunjungan">Tanggal Kunjungan</label>
+                            <input type="date" id="tanggalKunjungan" name="tanggalKunjungan">
+                            <div class="error-message" data-field="tanggalKunjungan">Tanggal Kunjungan harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jamKedatangan">Jam Kedatangan</label>
+                            <input type="time" id="jamKedatangan" name="jamKedatangan">
+                            <div class="error-message" data-field="jamKedatangan">Jam Kedatangan harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nomorAntrian">Nomor Antrian</label>
+                            <input type="text" id="nomorAntrian" name="nomorAntrian">
+                            <div class="error-message" data-field="nomorAntrian">Nomor Antrian harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dokterPj">Dokter Penanggung Jawab</label>
+                            <input type="text" id="dokterPj" name="dokterPj">
+                            <div class="error-message" data-field="dokterPj">Dokter Penanggung Jawab harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="kamarKonsultasi">Kamar/Ruang Konsultasi</label>
+                            <input type="text" id="kamarKonsultasi" name="kamarKonsultasi">
+                            <div class="error-message" data-field="kamarKonsultasi">Kamar/Ruang Konsultasi harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Alasan Kunjungan (Chief Complaint)</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Kontrol vaksin"> Kontrol vaksin
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Pemeriksaan umum / check-up"> Pemeriksaan umum / check-up
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Grooming kesehatan"> Grooming kesehatan
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Muntah"> Muntah
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Diare"> Diare
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Luka / kecelakaan"> Luka / kecelakaan
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Nafas cepat / batuk"> Nafas cepat / batuk
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Tidak mau makan"> Tidak mau makan
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Pemeriksaan kulit"> Pemeriksaan kulit
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Birahi / masalah reproduksi"> Birahi / masalah reproduksi
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Diagnosa lanjutan / rujukan"> Diagnosa lanjutan / rujukan
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Operasi (dijadwalkan)"> Operasi (dijadwalkan)
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="alasanKunjungan" value="Lainnya"> Lainnya
+                                </label>
+                            </div>
+                            <div id="lainnyaContainer" style="margin-top: 10px; display: none;">
+                                <input type="text" id="alasanLainnya" name="alasanLainnya" placeholder="Tuliskan alasan lainnya..." style="padding: 10px 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; width: 100%;">
+                            </div>
+                            <div class="error-message" data-field="alasanKunjungan">Pilih minimal 1 Alasan Kunjungan</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 4: INFORMASI ADMINISTRASI -->
+                <section class="form-step" data-step="4">
+                    <h2>INFORMASI ADMINISTRASI & DIAGNOSA</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="estimasiBiaya">Estimasi Biaya Awal (opsional)</label>
+                            <input type="text" id="estimasiBiaya" name="estimasiBiaya" placeholder="contoh: Rp 500.000">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="diagnosisKlinis">Diagnosa Klinis</label>
+                            <textarea id="diagnosisKlinis" name="diagnosisKlinis" rows="4" placeholder="Tulis diagnosa klinis di sini..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="obatTindakan">Obat atau Tindakan Medis yang Diberikan</label>
+                            <textarea id="obatTindakan" name="obatTindakan" rows="4" placeholder="Tulis obat/tindakan medis di sini..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="riwayatKunjungan">Riwayat Kunjungan Sebelumnya</label>
+                            <textarea id="riwayatKunjungan" name="riwayatKunjungan" rows="4" placeholder="Tulis riwayat kunjungan sebelumnya (jika ada)..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Navigation Buttons -->
+                <div class="form-navigation">
+                    <button type="button" class="btn-prev" onclick="prevStep()">← Sebelumnya</button>
+                    <button type="button" class="btn-next" onclick="nextStep()">Selanjutnya →</button>
+                    <button type="submit" class="btn-simpan">Tambahkan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Halaman Data -->
+    <div id="dataPage" class="page">
+        <div class="container">
+            <div class="data-header">
+                <div>
+                    <h1>Data Pendaftaran</h1>
+                    <p class="data-total">Total pendaftaran: <span id="totalDataCount">0</span></p>
+                </div>
+                <button class="btn-kembali" onclick="goToFormPage()">← Kembali</button>
+            </div>
+
+            <!-- Data Cards List -->
+            <div class="data-cards-container">
+                <div id="dataCardsList"></div>
+            </div>
+
+            <!-- Detail Modal -->
+            <div id="detailModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Detail Pendaftaran</h2>
+                        <button class="modal-close" onclick="closeDetailModal()">×</button>
+                    </div>
+                    <div class="modal-body"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi -->
+    <div id="notification" class="notification"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
