@@ -10,12 +10,131 @@ let tempFormData = {
 let allData = [];
 let editingDataIndex = undefined;
 
-// ==================== INITIALIZATION ====================
+// ==================== LOGIN MANAGEMENT ====================
 
-document.addEventListener('DOMContentLoaded', function() {
+const DEFAULT_CREDENTIALS = {
+    nama: 'admin',
+    password: '123456'
+};
+
+function handleLogin(e) {
+    e.preventDefault();
+    
+    const nama = document.getElementById('loginNama')?.value.trim() || '';
+    const password = document.getElementById('loginPassword')?.value.trim() || '';
+    
+    if (!nama || !password) {
+        showNotification('Nama dan password harus diisi', 'error');
+        return;
+    }
+    
+    if (nama === DEFAULT_CREDENTIALS.nama && password === DEFAULT_CREDENTIALS.password) {
+        sessionStorage.setItem('isLoggedIn', 'true');
+        sessionStorage.setItem('currentUser', nama);
+        showNotification('Login berhasil!', 'success');
+        setTimeout(() => {
+            showMainApp();
+        }, 1000);
+    } else {
+        showNotification('Nama atau password salah', 'error');
+        document.getElementById('loginPassword').value = '';
+    }
+}
+
+function logout() {
+    sessionStorage.removeItem('isLoggedIn');
+    sessionStorage.removeItem('currentUser');
+    showLoginPage();
+    showNotification('Logout berhasil', 'success');
+}
+
+function fillSampleData() {
+    // Isi dengan data contoh
+    tempFormData = {
+        pemilik: {
+            namaPemilik: 'Budi Santoso',
+            noHp: '081234567890',
+            alamat: 'Jl. Merdeka No. 123, Jakarta',
+            email: 'budi@email.com',
+            klien: 'Baru'
+        },
+        hewan: {
+            namaHewan: 'Fluffy',
+            jenisHewan: 'Kucing',
+            ras: 'Persia',
+            jenisKelamin: 'Betina',
+            statusReproduksi: 'Steril',
+            umur: '24',
+            warna: 'Orange tabby',
+            beratBadan: '4.5',
+            riwayatVaksin: 'Ya'
+        },
+        kunjungan: {
+            tanggalKunjungan: '2025-12-04',
+            jamKedatangan: '14:30',
+            nomorAntrian: '5',
+            dokterPj: 'Dr. Andi',
+            kamarKonsultasi: 'Ruang A',
+            alasanKunjungan: ['Kontrol vaksin', 'Pemeriksaan umum / check-up']
+        },
+        administrasi: {
+            estimasiBiaya: '500000',
+            diagnosisKlinis: 'Kucing sehat, perlu vaksinasi rutin',
+            obatTindakan: 'Vaksin FVRCP + pemeriksaan rutin',
+            riwayatKunjungan: 'Kunjungan pertama'
+        }
+    };
+    
+    currentStep = 1;
+    loadFormData();
+    updateStepIndicator();
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.querySelector('.form-step[data-step="1"]').classList.add('active');
+    window.scrollTo(0, 0);
+    showNotification('Contoh data berhasil dimuat', 'success');
+}
+
+function showLoginPage() {
+    document.getElementById('loginPage').classList.add('active');
+    document.getElementById('formPage').classList.remove('active');
+    document.getElementById('dataPage').classList.remove('active');
+    document.querySelector('.navbar').style.display = 'none';
+    document.body.style.paddingTop = '0';
+    document.getElementById('loginForm').reset();
+}
+
+function showMainApp() {
+    document.getElementById('loginPage').classList.remove('active');
+    document.getElementById('formPage').classList.add('active');
+    document.querySelector('.navbar').style.display = 'flex';
+    document.body.style.paddingTop = '70px';
     loadAllData();
     attachFormEventListeners();
     updateStepIndicator();
+}
+
+// ==================== INITIALIZATION ====================
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Setup login form listener
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', handleLogin);
+    }
+    
+    // Setup doctor form listener
+    const doctorForm = document.getElementById('doctorForm');
+    if (doctorForm) {
+        doctorForm.addEventListener('submit', handleAddDoctor);
+    }
+    
+    // Setup jam kedatangan listener to filter doctors by shift
+    const jamKedatangan = document.getElementById('jamKedatangan');
+    if (jamKedatangan) {
+        jamKedatangan.addEventListener('change', function() {
+            populateDoctorSelectOptions(true);
+        });
+    }
     
     // Modal event listeners
     const modal = document.getElementById('detailModal');
@@ -573,17 +692,340 @@ function resetForm() {
 
 // ==================== DATA PAGE ====================
 
+// ==================== DOCTOR SCHEDULE MANAGEMENT ====================
+
+let allDoctors = [];
+
+function loadAllDoctors() {
+    const saved = localStorage.getItem('allDoctors');
+    if (saved) {
+        allDoctors = JSON.parse(saved);
+    } else {
+        allDoctors = [];
+    }
+}
+
+function saveAllDoctors() {
+    localStorage.setItem('allDoctors', JSON.stringify(allDoctors));
+}
+
+function goToDoctorPage() {
+    loadAllDoctors();
+    displayDoctorList();
+    updateDoctorCount();
+    document.getElementById('formPage').classList.remove('active');
+    document.getElementById('dataPage').classList.remove('active');
+    document.getElementById('doctorPage').classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function goToFormPageFromDoctor() {
+    resetForm();
+    document.getElementById('doctorPage').classList.remove('active');
+    document.getElementById('formPage').classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function handleAddDoctor(e) {
+    e.preventDefault();
+    
+    const namaDokter = document.getElementById('namaDokter')?.value.trim() || '';
+    const shiftDokter = document.getElementById('shiftDokter')?.value.trim() || '';
+    
+    // Clear previous errors
+    document.querySelectorAll('.error-message').forEach(msg => msg.classList.remove('show'));
+    
+    let hasError = false;
+    
+    if (!namaDokter) {
+        showFieldError('namaDokter', 'Nama Dokter harus diisi');
+        hasError = true;
+    }
+    
+    if (!shiftDokter) {
+        showFieldError('shiftDokter', 'Shift Jadwal harus dipilih');
+        hasError = true;
+    }
+    
+    if (hasError) {
+        showNotification('Mohon lengkapi semua field yang diperlukan', 'error');
+        return;
+    }
+    
+    // Create doctor object
+    const newDoctor = {
+        id: Date.now(),
+        namaDokter: namaDokter,
+        shiftDokter: shiftDokter,
+        createdAt: new Date().toLocaleString('id-ID')
+    };
+    
+    // Add to array and save
+    allDoctors.push(newDoctor);
+    saveAllDoctors();
+    
+    // Reset form and update display
+    document.getElementById('doctorForm').reset();
+    displayDoctorList();
+    updateDoctorCount();
+    showNotification(`Dokter ${namaDokter} berhasil ditambahkan!`, 'success');
+}
+
+function displayDoctorList() {
+    const container = document.getElementById('doctorList');
+    
+    if (allDoctors.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">👨‍⚕️</div>
+                <p class="empty-state-text">Belum ada dokter yang terdaftar</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Group doctors by shift
+    const doctorsByShift = {
+        '10-14': [],
+        '14-18': [],
+        '18-22': []
+    };
+    
+    allDoctors.forEach(doctor => {
+        if (doctorsByShift[doctor.shiftDokter]) {
+            doctorsByShift[doctor.shiftDokter].push(doctor);
+        }
+    });
+    
+    const shiftLabels = {
+        '10-14': '10:00 - 14:00',
+        '14-18': '14:00 - 18:00',
+        '18-22': '18:00 - 22:00'
+    };
+    
+    let html = '';
+    
+    Object.keys(shiftLabels).forEach(shift => {
+        const doctors = doctorsByShift[shift];
+        if (doctors.length > 0) {
+            html += `
+                <div class="shift-section">
+                    <h3 class="shift-title">Shift ${shiftLabels[shift]}</h3>
+                    <div class="doctor-items">
+            `;
+            
+            doctors.forEach(doctor => {
+                html += `
+                    <div class="doctor-item">
+                        <div class="doctor-info">
+                            <h4>${doctor.namaDokter}</h4>
+                            <p>${shiftLabels[shift]}</p>
+                        </div>
+                        <div class="doctor-actions">
+                            <button class="btn-delete-doctor" onclick="deleteDoctor(${doctor.id})" title="Hapus">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+        }
+    });
+    
+    container.innerHTML = html;
+}
+
+function deleteDoctor(doctorId) {
+    if (confirm('Yakin ingin menghapus dokter ini?')) {
+        allDoctors = allDoctors.filter(doc => doc.id !== doctorId);
+        saveAllDoctors();
+        displayDoctorList();
+        updateDoctorCount();
+        showNotification('Dokter berhasil dihapus!', 'success');
+    }
+}
+
+function updateDoctorCount() {
+    const countElement = document.getElementById('totalDoctorCount');
+    if (countElement) {
+        countElement.textContent = allDoctors.length;
+    }
+}
+
+function getShiftFromTime(timeString) {
+    if (!timeString) return null;
+    
+    const [hours] = timeString.split(':');
+    const hour = parseInt(hours);
+    
+    if (hour >= 10 && hour < 14) {
+        return '10-14';
+    } else if (hour >= 14 && hour < 18) {
+        return '14-18';
+    } else if (hour >= 18 && hour < 22) {
+        return '18-22';
+    }
+    
+    return null;
+}
+
+function populateDoctorSelectOptions(filterByTime = false) {
+    const dokterSelect = document.getElementById('dokterPj');
+    if (!dokterSelect) return;
+    
+    loadAllDoctors();
+    
+    let selectedShift = null;
+    
+    // If filtering by time, get the shift from jam kedatangan
+    if (filterByTime) {
+        const jamKedatangan = document.getElementById('jamKedatangan')?.value;
+        if (jamKedatangan) {
+            selectedShift = getShiftFromTime(jamKedatangan);
+        }
+    }
+    
+    // Create options grouped by shift
+    let html = '<option value="">-- Pilih Dokter --</option>';
+    
+    const shiftLabels = {
+        '10-14': '10:00 - 14:00',
+        '14-18': '14:00 - 18:00',
+        '18-22': '18:00 - 22:00'
+    };
+    
+    // If a specific shift is selected, only show doctors for that shift
+    if (selectedShift) {
+        const doctorsInShift = allDoctors.filter(doc => doc.shiftDokter === selectedShift);
+        if (doctorsInShift.length > 0) {
+            html += `<optgroup label="Shift ${shiftLabels[selectedShift]}">`;
+            doctorsInShift.forEach(doctor => {
+                html += `<option value="${doctor.namaDokter}">${doctor.namaDokter}</option>`;
+            });
+            html += `</optgroup>`;
+        } else {
+            html = '<option value="">-- Tidak ada dokter untuk shift ini --</option>';
+        }
+    } else {
+        // Show all doctors grouped by shift
+        Object.keys(shiftLabels).forEach(shift => {
+            const doctorsInShift = allDoctors.filter(doc => doc.shiftDokter === shift);
+            if (doctorsInShift.length > 0) {
+                html += `<optgroup label="Shift ${shiftLabels[shift]}">`;
+                doctorsInShift.forEach(doctor => {
+                    html += `<option value="${doctor.namaDokter}">${doctor.namaDokter}</option>`;
+                });
+                html += `</optgroup>`;
+            }
+        });
+    }
+    
+    dokterSelect.innerHTML = html;
+}
+
 function goToDataPage() {
     loadAllData();
     displayDataCards();
+    setupSearchListener();
     document.getElementById('formPage').classList.remove('active');
+    document.getElementById('doctorPage').classList.remove('active');
     document.getElementById('dataPage').classList.add('active');
     window.scrollTo(0, 0);
 }
 
+function setupSearchListener() {
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    
+    if (searchInput) {
+        searchInput.value = '';
+        clearBtn.style.display = 'none';
+        
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim().toLowerCase();
+            clearBtn.style.display = query ? 'block' : 'none';
+            filterDataCards(query);
+        });
+    }
+}
+
+function clearSearch() {
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    
+    searchInput.value = '';
+    clearBtn.style.display = 'none';
+    displayDataCards();
+}
+
+function filterDataCards(query) {
+    const container = document.querySelector('.data-cards-container');
+    
+    if (!query) {
+        displayDataCards();
+        return;
+    }
+    
+    const filteredData = allData.filter(data => 
+        data.hewan.namaHewan.toLowerCase().includes(query)
+    );
+    
+    if (filteredData.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <p class="empty-state-text">Tidak ada hewan dengan nama "<strong>${query}</strong>"</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = filteredData.map((data, index) => {
+        const actualIndex = allData.indexOf(data);
+        return `
+        <div class="data-card" onclick="openDetailModal(${actualIndex})">
+            <div class="data-card-header">
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <div style="background-color: #2596be; color: white; border-radius: 4px; padding: 4px 8px; font-weight: bold; min-width: 30px; text-align: center;">
+                        ${actualIndex + 1}
+                    </div>
+                    <div>
+                        <h3 class="data-card-title" style="margin: 0 0 4px 0; font-weight: 600; color: #333;">${data.hewan.namaHewan || 'N/A'}</h3>
+                        <p style="margin: 0; font-size: 13px; color: #888; font-weight: 400;">${data.pemilik.namaPemilik || 'N/A'}</p>
+                    </div>
+                </div>
+                <div class="data-card-actions" onclick="event.stopPropagation()">
+                    <button class="btn-card-action btn-edit" onclick="editData(${actualIndex})" title="Edit">✏️</button>
+                    <button class="btn-card-action btn-delete" onclick="deleteData(${actualIndex})" title="Hapus">🗑️</button>
+                </div>
+            </div>
+            <div class="data-card-info">
+                <div class="data-card-row">
+                    <span class="data-card-label">Spesies:</span>
+                    <span class="data-card-value">${data.hewan.jenisHewan || 'N/A'}</span>
+                </div>
+                <div class="data-card-row">
+                    <span class="data-card-label">Pemilik:</span>
+                    <span class="data-card-value">${data.pemilik.namaPemilik || 'N/A'}</span>
+                </div>
+                <div class="data-card-row">
+                    <span class="data-card-label">No HP:</span>
+                    <span class="data-card-value">${data.pemilik.noHp || 'N/A'}</span>
+                </div>
+            </div>
+        </div>
+        `;
+    }).join('');
+}
+
 function goToFormPage() {
     resetForm();
+    populateDoctorSelectOptions();
     document.getElementById('dataPage').classList.remove('active');
+    document.getElementById('doctorPage').classList.remove('active');
     document.getElementById('formPage').classList.add('active');
     window.scrollTo(0, 0);
 }
@@ -609,8 +1051,8 @@ function displayDataCards() {
                         ${index + 1}
                     </div>
                     <div>
-                        <h3 class="data-card-title">${data.pemilik.namaPemilik || 'N/A'}</h3>
-                        <p style="margin: 4px 0; font-size: 13px; color: #888;">${data.hewan.namaHewan || 'N/A'}</p>
+                        <h3 class="data-card-title" style="margin: 0 0 4px 0; font-weight: 600; color: #333;">${data.hewan.namaHewan || 'N/A'}</h3>
+                        <p style="margin: 0; font-size: 13px; color: #888; font-weight: 400;">${data.pemilik.namaPemilik || 'N/A'}</p>
                     </div>
                 </div>
                 <div class="data-card-actions" onclick="event.stopPropagation()">
@@ -639,7 +1081,19 @@ function openDetailModal(index) {
     const data = allData[index];
     if (!data) return;
 
-    document.querySelector('.modal-header h2').textContent = `Detail - ${data.pemilik.namaPemilik}`;
+    const modalHeader = document.querySelector('.modal-header');
+    const headerTitle = modalHeader.querySelector('h2');
+    headerTitle.textContent = `Detail - ${data.pemilik.namaPemilik}`;
+    
+    // Add print button if not already exists
+    let printBtn = modalHeader.querySelector('.btn-print');
+    if (!printBtn) {
+        printBtn = document.createElement('button');
+        printBtn.className = 'btn-print';
+        printBtn.innerHTML = '🖨️ Print';
+        printBtn.onclick = () => printDetail(index);
+        modalHeader.appendChild(printBtn);
+    }
     
     const modalBody = document.querySelector('.modal-body');
     modalBody.innerHTML = `
@@ -766,6 +1220,277 @@ function openDetailModal(index) {
 
     const modal = document.getElementById('detailModal');
     modal.classList.add('show');
+}
+
+function printDetail(index) {
+    const data = allData[index];
+    if (!data) return;
+
+    const printWindow = window.open('', '', 'width=900,height=1100');
+    const printContent = `
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Detail Pendaftaran - ${data.pemilik.namaPemilik}</title>
+            <style>
+                * {
+                    margin: 0;
+                    padding: 0;
+                    box-sizing: border-box;
+                }
+                html, body {
+                    width: 100%;
+                    height: 100%;
+                }
+                body {
+                    font-family: Arial, Helvetica, sans-serif;
+                    color: #000;
+                    line-height: 1.4;
+                    background-color: #fff;
+                }
+                @page {
+                    size: A4;
+                    margin: 20mm;
+                }
+                .container {
+                    width: 100%;
+                    max-width: 210mm;
+                    margin: 0;
+                    padding: 20px;
+                    background: white;
+                    color: black;
+                }
+                .header {
+                    text-align: center;
+                    margin-bottom: 20px;
+                    border-bottom: 2px solid #000;
+                    padding-bottom: 12px;
+                }
+                .header h1 {
+                    font-size: 16px;
+                    color: #000;
+                    margin-bottom: 3px;
+                    font-weight: bold;
+                }
+                .header p {
+                    font-size: 8px;
+                    color: #000;
+                }
+                .section {
+                    margin-bottom: 18px;
+                    page-break-inside: avoid;
+                }
+                .section h2 {
+                    font-size: 8px;
+                    font-weight: bold;
+                    background-color: #f0f0f0;
+                    padding: 8px 10px;
+                    border-left: 3px solid #000;
+                    margin-bottom: 10px;
+                    color: #000;
+                }
+                .grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                    margin-bottom: 12px;
+                }
+                .grid.full {
+                    grid-template-columns: 1fr;
+                }
+                .item {
+                    padding: 8px 0;
+                    border-bottom: 1px solid #ddd;
+                }
+                .item label {
+                    font-weight: bold;
+                    color: #000;
+                    display: block;
+                    font-size: 8px;
+                    margin-bottom: 4px;
+                }
+                .item p {
+                    color: #000;
+                    font-size: 10px;
+                    font-weight: normal;
+                }
+                .footer {
+                    text-align: center;
+                    margin-top: 30px;
+                    padding-top: 15px;
+                    border-top: 1px solid #000;
+                    font-size: 8px;
+                    color: #000;
+                }
+                @media print {
+                    html, body {
+                        margin: 0;
+                        padding: 0;
+                        width: 210mm;
+                        height: 297mm;
+                    }
+                    body {
+                        padding: 20mm;
+                    }
+                    .container {
+                        padding: 0;
+                        max-width: 100%;
+                    }
+                    .section {
+                        page-break-inside: avoid;
+                    }
+                    .footer {
+                        display: block;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>🐾 Purrfect Clinic</h1>
+                    <p>Sistem Pendaftaran Hewan Peliharaan</p>
+                </div>
+
+                <div class="section">
+                    <h2>DATA PEMILIK</h2>
+                    <div class="grid">
+                        <div class="item">
+                            <label>Nama</label>
+                            <p>${data.pemilik.namaPemilik || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>No HP</label>
+                            <p>${data.pemilik.noHp || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Email</label>
+                            <p>${data.pemilik.email || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Status Klien</label>
+                            <p>${data.pemilik.klien || '-'}</p>
+                        </div>
+                        <div class="item full">
+                            <label>Alamat</label>
+                            <p>${data.pemilik.alamat || '-'}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>DATA HEWAN</h2>
+                    <div class="grid">
+                        <div class="item">
+                            <label>Nama Hewan</label>
+                            <p>${data.hewan.namaHewan || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Jenis</label>
+                            <p>${data.hewan.jenisHewan || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Ras</label>
+                            <p>${data.hewan.ras || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Jenis Kelamin</label>
+                            <p>${data.hewan.jenisKelamin || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Status Reproduksi</label>
+                            <p>${data.hewan.statusReproduksi || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Umur</label>
+                            <p>${data.hewan.umur || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Warna</label>
+                            <p>${data.hewan.warna || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Berat Badan</label>
+                            <p>${data.hewan.beratBadan || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Riwayat Vaksin</label>
+                            <p>${data.hewan.riwayatVaksin || '-'}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>INFORMASI KUNJUNGAN</h2>
+                    <div class="grid">
+                        <div class="item">
+                            <label>Tanggal Kunjungan</label>
+                            <p>${data.kunjungan.tanggalKunjungan || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Jam Kedatangan</label>
+                            <p>${data.kunjungan.jamKedatangan || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Nomor Antrian</label>
+                            <p>${data.kunjungan.nomorAntrian || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Dokter PJ</label>
+                            <p>${data.kunjungan.dokterPj || '-'}</p>
+                        </div>
+                        <div class="item">
+                            <label>Kamar Konsultasi</label>
+                            <p>${data.kunjungan.kamarKonsultasi || '-'}</p>
+                        </div>
+                        <div class="item full">
+                            <label>Alasan Kunjungan</label>
+                            <p>${Array.isArray(data.kunjungan.alasanKunjungan) ? data.kunjungan.alasanKunjungan.join(', ') : '-'}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>INFORMASI ADMINISTRASI</h2>
+                    <div class="grid">
+                        <div class="item">
+                            <label>Estimasi Biaya</label>
+                            <p>${data.administrasi.estimasiBiaya || '-'}</p>
+                        </div>
+                        <div class="item full">
+                            <label>Diagnosis Klinis</label>
+                            <p>${data.administrasi.diagnosisKlinis || '-'}</p>
+                        </div>
+                        <div class="item full">
+                            <label>Obat/Tindakan</label>
+                            <p>${data.administrasi.obatTindakan || '-'}</p>
+                        </div>
+                        <div class="item full">
+                            <label>Riwayat Kunjungan</label>
+                            <p>${data.administrasi.riwayatKunjungan || '-'}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    <p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
+                </div>
+            </div>
+
+            <script>
+                window.print();
+                window.onafterprint = function() {
+                    window.close();
+                };
+            </script>
+        </body>
+        </html>
+    `;
+    
+    printWindow.document.write(printContent);
+    printWindow.document.close();
 }
 
 function closeDetailModal() {

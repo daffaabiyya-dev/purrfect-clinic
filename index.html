@@ -3,10 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PawPaw Clinic</title>
+    <meta name="description" content="Sistem pendaftaran klinik hewan peliharaan">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
+    <title>Purrfect Clinic - Pendaftaran Hewan Peliharaan</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Halaman Login -->
+    <div id="loginPage" class="page active">
+        <div class="login-card">
+            <div class="login-logo">
+                <img src="svg-purrfect.svg" alt="Purrfect Clinic" class="login-logo-img" />
+            </div>
+            <h1 class="login-title">Purrfect Clinic</h1>
+            <p class="login-subtitle">Sistem Pendaftaran Hewan Peliharaan</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginNama">Nama Pengguna</label>
+                    <input type="text" id="loginNama" name="nama" placeholder="Masukkan nama Anda" required>
+                    <div class="error-message" data-field="loginNama"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" placeholder="Masukkan password" required>
+                    <div class="error-message" data-field="loginPassword"></div>
+                </div>
+                
+                <button type="submit" class="btn-login">Masuk</button>
+            </form>
+            
+            <!-- <div class="login-footer">
+                <small>Default: nama=<strong>admin</strong>, password=<strong>123456</strong></small>
+            </div> -->
+        </div>
+    </div>
+
     <!-- Navbar -->
     <nav class="navbar">
         <div class="navbar-container">
@@ -15,6 +48,9 @@
             </div>
             <div class="navbar-menu">
                 <button class="navbar-btn" onclick="goToDataPage()">Lihat Data</button>
+                <button class="navbar-btn" onclick="goToDoctorPage()">Jadwal Dokter</button>
+                <button class="navbar-btn btn-fill-sample" onclick="fillSampleData()">Isi Contoh</button>
+                <button class="navbar-btn btn-logout" onclick="logout()">Logout</button>
             </div>
         </div>
     </nav>
@@ -231,7 +267,9 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="dokterPj">Dokter Penanggung Jawab</label>
-                            <input type="text" id="dokterPj" name="dokterPj">
+                            <select id="dokterPj" name="dokterPj">
+                                <option value="">-- Pilih Dokter --</option>
+                            </select>
                             <div class="error-message" data-field="dokterPj">Dokter Penanggung Jawab harus diisi</div>
                         </div>
                     </div>
@@ -350,6 +388,12 @@
                 <button class="btn-kembali" onclick="goToFormPage()">← Kembali</button>
             </div>
 
+            <!-- Search Bar -->
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Cari nama hewan..." class="search-input">
+                <button class="btn-clear-search" onclick="clearSearch()" style="display: none;" id="clearSearchBtn">✕</button>
+            </div>
+
             <!-- Data Cards List -->
             <div class="data-cards-container">
                 <div id="dataCardsList"></div>
@@ -368,9 +412,68 @@
         </div>
     </div>
 
+    <!-- Halaman Jadwal Dokter -->
+    <div id="doctorPage" class="page">
+        <div class="container">
+            <div class="doctor-header">
+                <div>
+                    <h1>Jadwal Dokter</h1>
+                    <p class="doctor-total">Total dokter: <span id="totalDoctorCount">0</span></p>
+                </div>
+                <button class="btn-kembali" onclick="goToFormPage()">← Kembali</button>
+            </div>
+
+            <!-- Doctor Form -->
+            <div class="doctor-form-section">
+                <h2>Tambah Dokter Baru</h2>
+                <form id="doctorForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="namaDokter">Nama Dokter</label>
+                            <input type="text" id="namaDokter" name="namaDokter" placeholder="Masukkan nama dokter" required>
+                            <div class="error-message" data-field="namaDokter">Nama Dokter harus diisi</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="shiftDokter">Shift Jadwal</label>
+                            <select id="shiftDokter" name="shiftDokter" required>
+                                <option value="">-- Pilih Shift --</option>
+                                <option value="10-14">10:00 - 14:00</option>
+                                <option value="14-18">14:00 - 18:00</option>
+                                <option value="18-22">18:00 - 22:00</option>
+                            </select>
+                            <div class="error-message" data-field="shiftDokter">Shift Jadwal harus dipilih</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-add-doctor">Tambah Dokter</button>
+                </form>
+            </div>
+
+            <!-- Doctor List -->
+            <div class="doctor-list-section">
+                <h2>Daftar Dokter</h2>
+                <div id="doctorList" class="doctor-list"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Notifikasi -->
     <div id="notification" class="notification"></div>
 
     <script src="script.js"></script>
+    <script>
+        // Check login on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            if (!isLoggedIn) {
+                showLoginPage();
+            } else {
+                showMainApp();
+            }
+        });
+    </script>
 </body>
 </html>
